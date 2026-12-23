@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ナビアプリを開く</title></head>
+<body style="font-family:-apple-system,'Hiragino Sans',sans-serif;text-align:center;padding:48px 20px;color:#111">
+<p style="font-size:17px;font-weight:700" id="title">ナビアプリを開きます</p>
+<p style="font-size:13px;color:#666">自動で開かない場合は下のボタンをタップ</p>
+<a id="btn" href="#" style="display:none;margin-top:16px;background:#111;color:#fff;text-decoration:none;font-size:16px;font-weight:700;border-radius:12px;padding:16px 32px">開く</a>
+<script>
+// 飛び先は許可リストで固定：Yahoo!カーナビのルート選択とGoogleマップ経路のみ。
+// 任意URLへは飛ばさない。目的地は座標パラメータから組み立てる。
+var q = new URLSearchParams(location.search);
+var app = q.get('app');
+function pt(v){ return /^-?\d+\.\d+,-?\d+\.\d+(,.{0,60})?$/.test(v||'') ? v : null; }
+var from = pt(q.get('from')), to = pt(q.get('to'));
+var target = null, label = '';
+if (app === 'yjcarnavi' && from && to) {
+  target = 'yjcarnavi://navi/select?point=' + encodeURIComponent(from).replace(/%2C/g, ',')
+         + '&point=' + encodeURIComponent(to).replace(/%2C/g, ',');
+  label = 'Yahoo!カーナビで開く';
+} else if (app === 'gmaps' && from && to) {
+  var f = from.split(',').slice(0,2).join(','), t = to.split(',').slice(0,2).join(',');
+  target = 'comgooglemaps://?saddr=' + f + '&daddr=' + t + '&directionsmode=driving';
+  label = 'Googleマップで開く';
+}
+if (target) {
+  var btn = document.getElementById('btn');
+  btn.href = target; btn.textContent = label; btn.style.display = 'inline-block';
+  setTimeout(function(){ window.location.href = target; }, 300);
+} else {
+  document.getElementById('title').textContent = 'リンクが不正です';
+}
+</script>
+</body></html>
